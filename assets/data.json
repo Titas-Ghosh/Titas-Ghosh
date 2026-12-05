@@ -1,48 +1,40 @@
 {
  "login": "Titas-Ghosh",
- "synced": "2026-12-05 snapshot",
+ "synced": "2026-12-05 09:20 UTC",
  "year": 2026,
+ "created_at": "2025-01-29",
  "stats": {
-  "repos": 13,
-  "stars": 0,
+  "repos": 14,
+  "stars": 1,
   "followers": 1,
-  "contributions_last_year": 314,
-  "commits_year": null,
+  "contributions_last_year": 315,
+  "commits_year": 52,
   "prs_total": 23,
   "prs_merged": 20,
   "prs_open": 2,
   "orgs": 4,
   "languages": {
-   "Python": 52,
-   "TypeScript": 18,
-   "Dart": 12,
-   "JavaScript": 7,
-   "Java": 5,
-   "HTML": 4,
-   "QML": 2
+   "C++": 75450,
+   "CMake": 59566,
+   "Dart": 192378,
+   "Swift": 7649,
+   "C": 4275,
+   "HTML": 149734,
+   "Kotlin": 375,
+   "Objective-C": 114,
+   "Python": 251234,
+   "Dockerfile": 370,
+   "Java": 48005,
+   "Julia": 1464,
+   "TypeScript": 73832,
+   "CSS": 43783,
+   "JavaScript": 90800,
+   "QML": 26709,
+   "Shell": 11283,
+   "Batchfile": 1867
   }
  },
  "calendar": [
-  [
-   "2025-11-30",
-   0
-  ],
-  [
-   "2025-12-01",
-   0
-  ],
-  [
-   "2025-12-02",
-   0
-  ],
-  [
-   "2025-12-03",
-   0
-  ],
-  [
-   "2025-12-04",
-   0
-  ],
   [
    "2025-12-05",
    0
@@ -349,7 +341,7 @@
   ],
   [
    "2026-02-19",
-   9
+   8
   ],
   [
    "2026-02-20",
@@ -1505,14 +1497,14 @@
   ],
   [
    "2026-12-05",
-   0
+   2
   ]
  ],
  "prs": [
   {
    "repo": "chaoss/hugo",
    "number": 34,
-   "title": "Import practitioner guides from wg-data-science submodule",
+   "title": "Import practitioner guides from wg-data-science submodule ",
    "state": "closed",
    "merged_at": "2026-05-30",
    "created_at": "2026-05-27",
@@ -1575,7 +1567,7 @@
   {
    "repo": "ControlCore-Project/concore-editor",
    "number": 340,
-   "title": "Encode server action URLs safely and fix GraphArea lint return path",
+   "title": " Encode server action URLs safely and fix GraphArea lint return path",
    "state": "closed",
    "merged_at": "2026-02-23",
    "created_at": "2026-02-23",
