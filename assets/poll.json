@@ -1,0 +1,28 @@
+{
+ "question": "What should I build next?",
+ "options": [
+  {
+   "id": "sentinel",
+   "label": "Network anomaly sentinel"
+  },
+  {
+   "id": "netsim",
+   "label": "In-browser network simulator"
+  },
+  {
+   "id": "seclint",
+   "label": "Open-source security linter"
+  },
+  {
+   "id": "surprise",
+   "label": "Surprise me"
+  }
+ ],
+ "votes": {
+  "sentinel": 0,
+  "netsim": 0,
+  "seclint": 0,
+  "surprise": 0
+ },
+ "total": 0
+}

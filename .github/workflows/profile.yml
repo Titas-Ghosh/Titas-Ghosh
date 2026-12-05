@@ -1,0 +1,66 @@
+name: Re-sync profile
+
+on:
+  schedule:
+    - cron: "41 2 * * *"   # daily, 08:11 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/profile.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-write
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install drawing dependencies
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q fonts-dejavu-core >/dev/null
+          pip install -q pillow fonttools
+
+      - name: Fetch live data and redraw graphics
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_LOGIN: ${{ github.repository_owner }}
+        run: |
+          python scripts/fetch.py
+          python scripts/generate.py
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: re-sync profile [skip ci]"
+          git pull --rebase
+          git push
+
+      - name: Draw contribution snake
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-dark.svg?palette=github-dark&color_snake=#ff5e87&color_dots=#121630,#6a4fd6,#3cc8f5,#2be89a,#f5c451
+            dist/snake-light.svg?color_snake=#d6336c&color_dots=#ebedf0,#c9b8ff,#7fd8f7,#47d79a,#e0a91f
+
+      - name: Publish snake to the output branch
+        uses: crazy-max/ghaction-github-pages@v5
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: "chore: update snake [skip ci]"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
