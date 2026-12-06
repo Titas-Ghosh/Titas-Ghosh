@@ -97,7 +97,7 @@ _ADV = {}
 
 def text_width(s, size, cls="m"):
     cls = ALIAS.get(cls, cls)
-    if cls == "m":
+    if cls in ("m", "mi"):
         return len(s) * size * 0.6
     if cls not in _ADV:
         from fontTools.ttLib import TTFont

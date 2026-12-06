@@ -1,7 +1,7 @@
 """BUILDS (project cards), STACK (skills) and contact buttons — iron x terminal."""
 import re
 from xml.sax.saxutils import escape
-from theme import (ASSETS, BG, PLATE, BAR, STEEL, TEXT, MUTED, DIM, PHOS, AMBER, CYAN, RED,
+from theme import (typed, ASSETS, BG, PLATE, BAR, STEEL, TEXT, MUTED, DIM, PHOS, AMBER, CYAN, RED,
                    svg, t, defs, plate, frame, title_row, scanlines, cursor, chevron, wrap, mono_width, load_data)
 
 PROJECTS = [
@@ -110,12 +110,31 @@ def contact_button(label, sub, accent):
     return svg(W, H, "".join(b), f"{label}: {sub}")
 
 
+MOTTO = "Destiny is just a PR I haven't merged yet."
+
+
+def motto():
+    """Slim strip above the header: the quote types itself out first, in italic phosphor."""
+    W, H = 1200, 124
+    b = [defs(), f'<rect x="2" y="2" width="{W-4}" height="{H-4}" fill="{BAR}" stroke="{STEEL}" stroke-width="3"/>',
+         t(30, 40, "$ cat ~/.motto", 18, DIM, weight=700)]
+    q, done = typed(30, 92, '"' + MOTTO + '"', 38, PHOS, begin=0.4, cps=22, cls="mi", uid="motto")
+    b.append(q)
+    end_x = 30 + mono_width('"' + MOTTO + '"', 38) + 10
+    b.append(f'<g opacity="0">{cursor(end_x, 64, 18, 36, AMBER)}'
+             f'<set attributeName="opacity" to="1" begin="{done:.2f}s"/></g>')
+    b.append(t(W - 30, 40, "-- titas", 18, AMBER, weight=700, anchor="end"))
+    b.append(scanlines(W, H))
+    return svg(W, H, "".join(b), MOTTO)
+
+
 X_HANDLES = ["lockedinvoid", "Titas94907343"]
 
 
 def render(data):
     out = {f"cards/{p['slug']}.svg": card(p) for p in PROJECTS}
     out["arsenal.svg"] = arsenal()
+    out["motto.svg"] = motto()
     out["links/linkedin.svg"] = contact_button("linkedin", "in/titas-ghosh7", PHOS)
     out["links/email.svg"] = contact_button("mail", "titas.ghosh7@gmail.com", AMBER)
     for h, acc in zip(X_HANDLES, [PHOS, CYAN]):

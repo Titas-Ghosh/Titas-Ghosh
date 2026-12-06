@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/motto.svg" width="100%" alt="&quot;Destiny is just a PR I haven't merged yet.&quot;"/>
+
 <img src="assets/header.svg" width="100%" alt="Titas Ghosh — research intern @ Samsung PRISM, building gapprobe.com. Any stack, shipped, tested."/>
 
 <img src="assets/ticker.svg" width="100%" alt="any stack // shipped // tested // open source // gapprobe.com"/>
