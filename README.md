@@ -2,9 +2,9 @@
 
 <img src="assets/motto.svg" width="100%" alt="&quot;Destiny is just a PR I haven't merged yet.&quot;"/>
 
-<img src="assets/header.svg" width="100%" alt="Titas Ghosh — research intern @ Samsung PRISM, building gapprobe.com. Any stack, shipped, tested."/>
+<img src="assets/header.svg" width="100%" alt="Titas Ghosh — research intern @ Samsung PRISM, building gapprobe.com, open source @ ControlCore and CHAOSS"/>
 
-<img src="assets/ticker.svg" width="100%" alt="any stack // shipped // tested // open source // gapprobe.com"/>
+<img src="assets/ticker.svg" width="100%" alt="open source // controlcore // chaoss // conda // samsung prism // gapprobe.com"/>
 
 <a href="#whoami"><img src="assets/nav/about.svg" height="46" alt="whoami"/></a>
 <a href="#open-source"><img src="assets/nav/oss.svg" height="46" alt="open source"/></a>
@@ -25,7 +25,7 @@
 <a id="whoami"></a>
 <img src="assets/bars/about.svg" width="100%" alt="$ cat ./whoami.txt"/>
 
-<img src="assets/neofetch.svg" width="100%" alt="neofetch-style card: Research Intern @ Samsung PRISM, previously IIT Roorkee SAFETRIP Lab; any stack, shipped and tested; live GitHub stats"/>
+<img src="assets/neofetch.svg" width="100%" alt="neofetch-style card: Research Intern @ Samsung PRISM, previously IIT Roorkee SAFETRIP Lab; open-source upstreams; live GitHub stats"/>
 
 <details>
 <summary><code>$ cat ~/.plan</code></summary>
@@ -36,7 +36,6 @@ now:       Research Intern · Samsung PRISM (Samsung R&D Institute India)   # Ma
 before:    Research Intern · SAFETRIP Lab, IIT Roorkee                      # Dec 2025 → Apr 2026
 building:  GapProbe · live SaaS beta at gapprobe.com
 upstream:  concore · concore-editor · CHAOSS · conda/rattler
-approach:  any stack · learn it fast · ship it · prove it with tests
 desktop:   Arch + Omarchy, tuned by hand (yes, I wrote my own bar visualizer)
 ```
 

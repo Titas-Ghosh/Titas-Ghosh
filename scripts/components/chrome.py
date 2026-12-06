@@ -35,7 +35,7 @@ def header(data):
     b.append(cursor(f1(gx), f1(292 - cap), 52, f1(cap), PHOS))
     # typed role lines
     lines = [("research intern @ samsung prism", TEXT, 346), ("building gapprobe.com", AMBER, 382),
-             ("any stack. shipped. tested.", PHOS, 418)]
+             ("open source @ controlcore · chaoss", PHOS, 418)]
     beg = t1 + .4
     for i, (s_, col, y) in enumerate(lines):
         b.append(after(beg, chevron(X + 2, y - 8, 7, col, 2.6)))
@@ -57,7 +57,7 @@ def header(data):
 
 
 # ── ticker ─────────────────────────────────────────────────────────────────
-TICKER = "ANY STACK // SHIPPED // TESTED // OPEN SOURCE // GAPPROBE.COM // LEARNS FAST, SHIPS FASTER // "
+TICKER = "OPEN SOURCE // CONTROLCORE // CHAOSS // CONDA // SAMSUNG PRISM // GAPPROBE.COM // "
 
 
 def ticker(data):

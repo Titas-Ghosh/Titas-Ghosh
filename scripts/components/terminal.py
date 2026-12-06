@@ -223,7 +223,7 @@ def neofetch(data):
         ("Role", "Research Intern @ Samsung PRISM"),
         ("Previously", "Research Intern @ IIT Roorkee (SAFETRIP Lab)"),
         ("OS", "Arch Linux + Omarchy (Hyprland)"),
-        ("Mode", "any stack — shipped, tested, documented"),
+        ("Upstream", "concore · concore-editor · CHAOSS · conda"),
         ("Building", "GapProbe — gapprobe.com"),
         ("Languages", "Python, TypeScript, Java, C/C++, Dart, SQL"),
         ("Stack", "Next.js, React, Flutter, FastAPI, Supabase, GCP"),
