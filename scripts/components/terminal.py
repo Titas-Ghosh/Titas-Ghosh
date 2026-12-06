@@ -1,4 +1,4 @@
-"""Terminal-flavoured graphics: an ornate neofetch card + a contribution heatmap.
+"""Terminal graphics (iron x terminal): neofetch card + contribution heatmap.
 
 render(data) -> {"neofetch.svg": ..., "heatmap.svg": ...}
 Run standalone from the profile dir:  PYTHONPATH=scripts python3 scripts/components/terminal.py
@@ -8,9 +8,8 @@ import math
 import re
 from xml.sax.saxutils import escape
 
-from theme import (ASSETS, BG, CYAN, EMERALD, GOLD, LINE, MUTED, PANEL, PANEL2, ROSE, STEEL, TEXT,
-                   VIOLET, defs, diamond, flourish, frame, load_data, medallion, mono_width, svg, t,
-                   text_width, title_row)
+from theme import (AMBER, ASSETS, BAR, CYAN, DIM, MUTED, PHOS, RED, STEEL, TEXT, cursor, defs, frame,
+                   load_data, mono_width, plate, scanlines, svg, t, text_width, title_row, typed)
 
 W = 1200
 CREATED = dt.date(2025, 1, 29)          # GitHub account creation
@@ -47,16 +46,6 @@ def _fit(s, size, max_w):
     return s[:n].rstrip() + "..."
 
 
-def _roman(n):
-    out = ""
-    for v, s in ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
-                 (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
-        while n >= v:
-            out += s
-            n -= v
-    return out
-
-
 def _synced_date(data):
     m = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", str(data.get("synced") or ""))
     if m:
@@ -87,18 +76,8 @@ def _uptime(today):
     return ", ".join(parts)
 
 
-def _fade(begin, dur=0.35):
-    return (f'<animate attributeName="opacity" from="0" to="1" begin="{begin:.2f}s" dur="{dur}s" '
-            'fill="freeze"/>')
-
-
-def _lozenge(x, y, s, fill, stroke=None, extra=""):
-    st = f' stroke="{stroke}" stroke-width="1.2"' if stroke else ""
-    return f'<path d="M{x} {y-s} L{x+s} {y} L{x} {y+s} L{x-s} {y}Z" fill="{fill}"{st} {extra}/>'
-
-
-# ── ASCII heraldic emblem ──────────────────────────────────────────────────
-ART_COLS, ART_ROWS, ART_FS = 62, 40, 12      # 12px mono: cell 7.2 x 12
+# ── ASCII emblem: TG octagram in twin rings ────────────────────────────────
+ART_COLS, ART_ROWS, ART_FS = 56, 36, 12      # 12px mono: cell 7.2 x 12
 RAMP = " .:-=+*#%@"
 
 
@@ -149,7 +128,6 @@ def _ascii_emblem():
             for y in range(ART_ROWS)]
 
 
-# ── neofetch card ──────────────────────────────────────────────────────────
 def _gh_stats(stats, year):
     """Six GitHub facts: four fixed, two picked so nothing weak or empty shows."""
     merged, total = stats.get("prs_merged"), stats.get("prs_total")
@@ -188,168 +166,120 @@ def _gh_stats(stats, year):
     return rows[:6]
 
 
+def _type_clip(uid, x, y, size, nchars, begin, cps=90, height=None):
+    """clipPath that reveals a mono line character by character (once, freezes)."""
+    n = max(1, nchars)
+    cw = size * 0.6
+    vals = ";".join(f"{cw*i:.1f}" for i in range(n + 1))
+    hgt = height or size * 1.5
+    return (f'<clipPath id="{uid}"><rect x="{x-2}" y="{y-size*1.05:.1f}" width="0" height="{hgt:.1f}">'
+            f'<animate attributeName="width" values="{vals}" dur="{n/cps:.2f}s" begin="{begin:.2f}s" '
+            f'fill="freeze" calcMode="discrete"/></rect></clipPath>'), begin + n / cps
+
+
+# ── neofetch card ──────────────────────────────────────────────────────────
 def neofetch(data):
     stats = data.get("stats") or {}
     today = _synced_date(data)
-    H = 664
-    top = 62
     out = []
 
-    # ornate window: chamfered frame, title band with a pointed cartouche
-    out.append(frame(W, H, EMERALD))
-    c = 20
-    out.append(f'<path d="M{9+c} 9 H{W-9-c} L{W-9} {9+c} V{top} H9 V{9+c} Z" fill="{PANEL2}" opacity=".75"/>')
-    out.append(f'<path d="M9 {top} H{W-9}" stroke="{LINE}" stroke-width="1.5"/>')
-    out.append(f'<path d="M24 {top+5} H{W-24}" stroke="{EMERALD}" stroke-opacity=".18" stroke-width="1"/>')
-    for x in (24, W - 24):
-        out.append(_lozenge(x, top + 5, 3, EMERALD, extra='opacity=".6"'))
-    title = "titas@lab: ~ — neofetch"
-    tw = mono_width(title, 15)
-    hx0, hx1, hy = W / 2 - tw / 2 - 34, W / 2 + tw / 2 + 34, 36
-    out.append(f'<path d="M{hx0} {hy} L{hx0+16} {hy-16} H{hx1-16} L{hx1} {hy} L{hx1-16} {hy+16} H{hx0+16} Z" '
-               f'fill="{BG}" stroke="{EMERALD}" stroke-opacity=".55" stroke-width="1.2"/>')
-    out.append(_lozenge(hx0 + 12, hy, 3, EMERALD) + _lozenge(hx1 - 12, hy, 3, EMERALD))
-    out.append(t(W / 2, hy + 5, title, 15, STEEL, anchor="middle"))
-    out.append(f'<path d="M{hx0-80} {hy} H{hx0-8}" stroke="{EMERALD}" stroke-opacity=".3"/>'
-               f'<path d="M{hx1+8} {hy} H{hx1+80}" stroke="{EMERALD}" stroke-opacity=".3"/>')
-    for i, col in enumerate((ROSE, GOLD, EMERALD)):     # three jewels
-        gx = 64 + i * 30
-        out.append(f'<circle cx="{gx}" cy="{hy}" r="10.5" fill="none" stroke="{col}" stroke-opacity=".45"/>'
-                   f'<circle cx="{gx}" cy="{hy}" r="6.5" fill="{col}"/>'
-                   f'<circle cx="{gx-2}" cy="{hy-2.2}" r="1.8" fill="#fff" opacity=".55"/>')
-    out.append(t(W - 56, hy + 6, f"est. {_roman(CREATED.year)}", 19, MUTED, "si", 500, "end"))
-    out.append(f'<rect x="10" y="{top+1}" width="{W-20}" height="{H-top-12}" fill="url(#scan)" opacity=".5"/>')
+    # typed command
+    ty, t_end = typed(40, 88, "$ neofetch", 20, PHOS, begin=0.2, cps=18, weight=700, uid="ty_cmd")
+    out.append(ty)
 
-    # first prompt, typed in
-    py = 98
-    pre = "titas@lab ~ $ "
-    cmd = "neofetch"
-    px = 48
-    out.append(f'<text x="{px}" y="{py}" class="m" font-size="16" xml:space="preserve">'
-               f'<tspan fill="{EMERALD}">titas@lab</tspan><tspan fill="{CYAN}"> ~ </tspan>'
-               f'<tspan fill="{STEEL}">$ </tspan></text>')
-    cx0, cw = px + mono_width(pre, 16), mono_width(cmd, 16)
-    steps = ";".join(f"{mono_width(cmd[:k], 16):.1f}" for k in range(len(cmd) + 1))
-    out.append(f'<clipPath id="typeclip"><rect x="{cx0}" y="{py-18}" width="{cw}" height="24">'
-               f'<animate attributeName="width" values="{steps}" calcMode="discrete" dur="0.6s" '
-               f'begin="0.2s" fill="freeze"/></rect></clipPath>')
-    out.append(f'<g clip-path="url(#typeclip)">{t(cx0, py, cmd, 16, TEXT, weight=700)}</g>')
-
-    # ASCII emblem (left)
+    # LEFT: ASCII emblem, one colour, row by row
     rows = _ascii_emblem()
     fs = lh = ART_FS
-    ax, ay0 = 46, 122
-    art_w, art_h = mono_width(rows[0], fs), lh * len(rows)
+    ax, ay0 = 44, 152
     art = []
     for i, row in enumerate(rows):
         if row.strip():
             art.append(f'<text x="{ax}" y="{ay0 + i*lh + 10}" class="m" font-size="{fs}" xml:space="preserve" '
-                       f'opacity="0">{escape(row)}{_fade(0.9 + i*0.04, 0.3)}</text>')
-    out.append(f'<g fill="url(#artg)"><g id="art">{"".join(art)}</g></g>')
-    out.append('<g fill="url(#shine)" opacity="0">'
-               '<animate attributeName="opacity" from="0" to="1" begin="3.2s" dur="1s" fill="freeze"/>'
-               '<use href="#art" xlink:href="#art"/></g>')
+                       f'opacity="0">{escape(row)}<set attributeName="opacity" to="1" begin="{t_end + 0.1 + i*0.045:.2f}s"/></text>')
+    out.append(f'<g fill="{PHOS}" filter="url(#glow)">{"".join(art)}</g>')
 
-    # ornamental vertical divider
-    vx, vy0, vy1 = 522, 140, 590
-    vm = (vy0 + vy1) / 2
-    out.append(f'<path d="M{vx} {vy0} V{vm-16} M{vx} {vm+16} V{vy1}" stroke="url(#vdiv)" stroke-width="1.2"/>'
-               + _lozenge(vx, vm, 9, BG, EMERALD) + f'<circle cx="{vx}" cy="{vm}" r="2.4" fill="{EMERALD}"/>'
-               + _lozenge(vx, vm - 26, 3, EMERALD, extra='opacity=".7"') + _lozenge(vx, vm + 26, 3, EMERALD, extra='opacity=".7"'))
+    # RIGHT: neofetch info
+    rx = 488
+    rw = W - 52 - rx
+    fs2, lh2 = 18, 28
+    lines = []                       # (svg, nchars, x, y, size)
+    y = 140
+    hdr = (f'<text x="{rx}" y="{y}" class="m" font-size="30" font-weight="700" filter="url(#glow)">'
+           f'<tspan fill="{PHOS}">titas</tspan><tspan fill="{STEEL}">@</tspan><tspan fill="{AMBER}">ghosh</tspan></text>')
+    lines.append((hdr, 11, rx, y, 30))
+    y += 30
+    lines.append((t(rx, y, "-" * 11, 30, DIM, weight=700), 11, rx, y, 30))
+    y += 38
 
-    # right column
-    rx = 556
-    rw = W - 44 - rx
-    lines = []
-    y = 154
-    lines.append(f'<text x="{rx}" y="{y}" class="b" font-size="48">'
-                 f'<tspan fill="{EMERALD}">titas</tspan><tspan fill="{STEEL}" font-size="38">@</tspan>'
-                 f'<tspan fill="{CYAN}">ghosh</tspan></text>')
-    hdr_w = (text_width("titas", 48, "b") + text_width("@", 38, "b") + text_width("ghosh", 48, "b"))
-    lines.append(t(rx + hdr_w + 18, y - 4, "research intern · builder", 20, MUTED, "si", 500))
-    y += 22
-    lines.append(f"<g>{flourish(rx + rw / 2, y, rw / 2, EMERALD)}</g>")
-    y += 34
-    keys = [EMERALD, CYAN, VIOLET, GOLD, ROSE]
-
-    def kv(x, yy, key, val, color, room):
+    def kv(x, yy, key, val, room):
         opts = val.split("|")
-        rv = room - mono_width(key + ": ", 16)
-        val = next((o for o in opts if mono_width(o, 16) <= rv), _fit(opts[-1], 16, rv))
-        return (f'<text x="{x}" y="{yy}" class="m" font-size="16" xml:space="preserve">'
-                f'<tspan fill="{color}" font-weight="700">{escape(key)}</tspan>'
-                f'<tspan fill="{MUTED}">: </tspan><tspan fill="{TEXT}">{escape(val)}</tspan></text>')
+        rv = room - mono_width(key + ": ", fs2)
+        val = next((o for o in opts if mono_width(o, fs2) <= rv), _fit(opts[-1], fs2, rv))
+        return (f'<text x="{x}" y="{yy}" class="m" font-size="{fs2}" xml:space="preserve">'
+                f'<tspan fill="{AMBER}" font-weight="700">{escape(key)}</tspan>'
+                f'<tspan fill="{STEEL}">: </tspan><tspan fill="{TEXT}">{escape(val)}</tspan></text>'), len(key) + 2 + len(val)
 
     info = [
         ("Role", "Research Intern @ Samsung PRISM"),
         ("Previously", "Research Intern @ IIT Roorkee (SAFETRIP Lab)"),
         ("OS", "Arch Linux + Omarchy (Hyprland)"),
-        ("Focus", "Simulation · Security · Systems · Open source"),
+        ("Mode", "any stack — shipped, tested, documented"),
         ("Building", "GapProbe — gapprobe.com"),
         ("Languages", "Python, TypeScript, Java, C/C++, Dart, SQL"),
         ("Stack", "Next.js, React, Flutter, FastAPI, Supabase, GCP"),
         ("Uptime", _uptime(today)),
     ]
-    for i, (k, v) in enumerate(info):
-        lines.append(kv(rx, y, k, v, keys[i % 5], rw))
-        y += 24
+    for k, v in info:
+        s, n = kv(rx, y, k, v, rw)
+        lines.append((s, n, rx, y, fs2))
+        y += lh2
     y += 14
-    # GitHub sub-header: lozenge + decorative caps + tapered rule
-    gw = text_width("GitHub", 17, "d")
-    lines.append(f'<g>{_lozenge(rx + 5, y - 6, 5, GOLD)}{t(rx + 18, y, "GitHub", 17, GOLD, "d", 700, extra="letter-spacing=\"1.5\"")}'
-                 f'<path d="M{rx + 30 + gw} {y-7} L{rx + rw} {y-6} L{rx + 30 + gw} {y-5}Z" fill="url(#rule)"/></g>')
-    y += 30
+    sub = "GitHub "
+    lines.append((t(rx, y, sub + "-" * max(4, int((rw - mono_width(sub, fs2)) / (fs2 * 0.6)) - 1), fs2, DIM, weight=700)
+                  .replace(f'>{sub}', f'><tspan fill="{PHOS}">{sub}</tspan>', 1), int(rw / (fs2 * 0.6)), rx, y, fs2))
+    y += lh2 + 4
     colw = rw / 2
-    for i, (k, v) in enumerate(_gh_stats(stats, data.get("year") or today.year)):
-        if k:
-            lines.append(kv(rx + (i % 2) * colw, y + (i // 2) * 24, k, v, keys[(i + 1) % 5], colw - 12))
-    y += 3 * 24 + 14
-    lines.append(kv(rx, y, "Contact", "in/titas-ghosh7 · titas.ghosh7@gmail.com", ROSE, rw))
-    y += 36
+    stats_rows = _gh_stats(stats, data.get("year") or today.year)
+    for r in range(3):
+        yy = y + r * lh2
+        for c in range(2):
+            k, v = stats_rows[r * 2 + c]
+            if k:
+                s, n = kv(rx + c * colw, yy, k, v, colw - 14)
+                lines.append((s, n, rx + c * colw, yy, fs2))
+    y += 3 * lh2 + 10
+    s, n = kv(rx, y, "Contact", "in/titas-ghosh7 · titas.ghosh7@gmail.com", rw)
+    lines.append((s, n, rx, y, fs2))
+    y += 22
 
-    # colour lozenges (the neofetch palette row)
-    blocks = [BG, ROSE, EMERALD, GOLD, CYAN, VIOLET, STEEL, TEXT]
-    s = 13
-    lines.append("<g>" + "".join(
-        _lozenge(rx + s + i * (2 * s + 12), y, s, col, LINE if col == BG else None)
-        + f'<path d="M{rx + s + i*(2*s+12)} {y-s+4} L{rx + s + i*(2*s+12) + s - 4} {y}" stroke="#fff" stroke-opacity=".25"/>'
-        for i, col in enumerate(blocks)) + "</g>")
-    y += 50
+    # classic colour row: 8 flat squares
+    sq, gap = 30, 8
+    blocks = [BAR, RED, PHOS, AMBER, CYAN, DIM, STEEL, TEXT]
+    row = "".join(f'<rect x="{rx + i*(sq+gap)}" y="{y}" width="{sq}" height="{sq}" fill="{c}"'
+                  + (f' stroke="{STEEL}" stroke-width="2"' if c == BAR else "") + "/>"
+                  for i, c in enumerate(blocks))
+    colour_y = y
+    y += sq + 40
 
-    # final prompt + blinking cursor
-    cur_x = rx + mono_width(pre, 16) + 2
-    lines.append(f'<g><text x="{rx}" y="{y}" class="m" font-size="16" xml:space="preserve">'
-                 f'<tspan fill="{EMERALD}">titas@lab</tspan><tspan fill="{CYAN}"> ~ </tspan>'
-                 f'<tspan fill="{STEEL}">$ </tspan></text>'
-                 f'<rect x="{cur_x}" y="{y-15}" width="10" height="19" fill="{EMERALD}">'
-                 f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.5;1" dur="1.06s" repeatCount="indefinite"/>'
-                 f'</rect></g>')
+    # stagger the info lines: each one types in quickly, one after another
+    begin = t_end + 0.2
+    for i, (s, n, lx, yy, size) in enumerate(lines):
+        clip, end = _type_clip(f"nf{i}", lx, yy, size, n, begin, cps=110)
+        out.append(clip + f'<g clip-path="url(#nf{i})">{s}</g>')
+        begin = begin + min(end - begin, 0.22) + 0.04
+    out.append(f'<g opacity="0">{row}<set attributeName="opacity" to="1" begin="{begin:.2f}s"/></g>')
+    begin += 0.25
 
-    begin = 1.0                                          # boot sequence: lines appear in order
-    for ln in lines:
-        i = ln.index(">")
-        ln = ln[:i] + ' opacity="0"' + ln[i:]
-        close = ln.rindex("</")
-        out.append(ln[:close] + _fade(begin) + ln[close:])
-        begin += 0.13
+    # final prompt + blinking block cursor
+    cx_ = rx + mono_width("$ ", 20)
+    out.append(f'<g opacity="0"><set attributeName="opacity" to="1" begin="{begin:.2f}s"/>'
+               f'{t(rx, y, "$", 20, PHOS, weight=700, extra=chr(32) + "filter=" + chr(34) + "url(#glow)" + chr(34))}'
+               f'{cursor(cx_, y - 17, 12, 21, PHOS)}</g>')
 
-    assert y + 30 <= H, y
-    body = defs(
-        f'<linearGradient id="artg" gradientUnits="userSpaceOnUse" x1="0" y1="{ay0}" x2="0" y2="{ay0+art_h}">'
-        f'<stop offset="0" stop-color="{VIOLET}"/><stop offset=".36" stop-color="{CYAN}"/>'
-        f'<stop offset=".7" stop-color="{EMERALD}"/><stop offset="1" stop-color="{GOLD}"/></linearGradient>',
-        f'<linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="{ax-160}" y1="{ay0}" x2="{ax}" y2="{ay0+120}">'
-        '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/>'
-        '<stop offset="1" stop-color="#fff" stop-opacity="0"/>'
-        f'<animateTransform attributeName="gradientTransform" type="translate" values="0 -120;{art_w+300} {art_h}" '
-        'dur="5.5s" repeatCount="indefinite"/></linearGradient>',
-        f'<linearGradient id="vdiv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{EMERALD}" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="{EMERALD}" stop-opacity=".55"/><stop offset="1" stop-color="{EMERALD}" stop-opacity="0"/></linearGradient>',
-        f'<linearGradient id="rule" x1="0" x2="1"><stop offset="0" stop-color="{GOLD}" stop-opacity=".7"/>'
-        f'<stop offset="1" stop-color="{GOLD}" stop-opacity="0"/></linearGradient>',
-        '<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">'
-        f'<rect width="4" height="1" fill="{PANEL2}" opacity=".35"/></pattern>',
-    ) + "".join(out)
+    H = int(y + 46)
+    H = max(H, ay0 + len(rows) * lh + 46)
+    out.insert(0, frame(W, H, PHOS, title="tty1 :: neofetch", tag="EST. 2025"))
+    body = defs() + "".join(out) + scanlines(W, H)
     return svg(W, H, body, "Titas Ghosh — neofetch-style terminal card")
 
 
@@ -394,28 +324,6 @@ def _streaks(cal):
     return best, (cur, cur_start, cur_end)
 
 
-def _glyph(kind, cx, cy, col):
-    """Small heraldic charges for the metric medallions."""
-    if kind == "star":       # eight-point star
-        pts = []
-        for k in range(16):
-            r = 11 if k % 2 == 0 else 4.5
-            a = math.pi * k / 8 - math.pi / 2
-            pts.append(f"{cx + r*math.cos(a):.1f} {cy + r*math.sin(a):.1f}")
-        return f'<path d="M{" L".join(pts)}Z" fill="{col}"/>'
-    if kind == "chain":      # three linked lozenges
-        return "".join(_lozenge(cx + dx, cy, 4.6, "none", col) for dx in (-7, 0, 7))
-    if kind == "flame":
-        return (f'<path d="M{cx} {cy-12} C{cx+9} {cy-3} {cx+9} {cy+4} {cx+6} {cy+8} C{cx+3} {cy+12} {cx-3} {cy+12} '
-                f'{cx-6} {cy+8} C{cx-9} {cy+3} {cx-6} {cy-3} {cx-3} {cy-1} C{cx-3} {cy-6} {cx-1} {cy-9} {cx} {cy-12}Z" fill="{col}"/>'
-                f'<path d="M{cx} {cy+1} C{cx+4} {cy+4} {cx+3} {cy+9} {cx} {cy+9} C{cx-3} {cy+9} {cx-4} {cy+5} {cx} {cy+1}Z" fill="{BG}"/>')
-    # crown
-    return (f'<path d="M{cx-11} {cy+7} L{cx-12} {cy-6} L{cx-5} {cy} L{cx} {cy-9} L{cx+5} {cy} L{cx+12} {cy-6} '
-            f'L{cx+11} {cy+7}Z" fill="{col}"/>'
-            f'<circle cx="{cx-12}" cy="{cy-8}" r="2" fill="{col}"/><circle cx="{cx}" cy="{cy-11}" r="2" fill="{col}"/>'
-            f'<circle cx="{cx+12}" cy="{cy-8}" r="2" fill="{col}"/>')
-
-
 def heatmap(data):
     raw = data.get("calendar") or []
     cal = []
@@ -435,37 +343,37 @@ def heatmap(data):
     total = stats.get("contributions_last_year")
     if total is None:
         total = sum(c for _, c in cal[-365:])
-    H = 452
-    out = [frame(W, H, CYAN)]
-    out.append(title_row("ACTIVITY", f"{_num(total)} contributions in the last year", CYAN))
+    H = 560
+    out = [frame(W, H, PHOS, title="tty2 :: activity", tag=f"{_num(total)} CONTRIBUTIONS")]
+    out.append(title_row("ACTIVITY", "activity", PHOS, x=40, y=136))
+    hw = text_width("ACTIVITY", 40, "h")
+    out.append(t(40 + hw + 22, 135, f"// {_num(total)} contributions in the last year", 18, STEEL))
 
     nz = sorted(c for _, c in cal if c > 0)
 
     def q(p):
         return nz[min(len(nz) - 1, int(p * len(nz)))] if nz else 1
     th = [q(.25), q(.5), q(.8)]
-    scale = [_mix(LINE, PANEL2, .9), _mix(VIOLET, PANEL2, .7), CYAN, EMERALD, GOLD]
-    radius = [2.6, 5.2, 6.2, 7.0, 7.6]
+    scale = ["#16211b", _mix(PHOS, BAR, .28), _mix(PHOS, BAR, .55), PHOS, AMBER]
 
     def level(c):
         if c <= 0:
             return 0
         return 1 if c <= th[0] else 2 if c <= th[1] else 3 if c <= th[2] else 4
 
-    # grid geometry
     first = cal[0][0]
     off = (first.weekday() + 1) % 7                 # Sunday = row 0
     ncols = max(1, math.ceil((off + len(cal)) / 7))
-    label_w = 52
-    pitch = min(19.5, (W - 100 - label_w) / ncols)
-    gw = (ncols - 1) * pitch
-    gx = round((W - (gw + label_w)) / 2 + label_w, 1)   # centre of first column
-    gy = 150                                             # centre of first row
-    gh = 6 * pitch
+    label_w = 48
+    pitch = min(20.0, (W - 12 - 80 - label_w) / ncols)
+    cell = round(pitch - 4, 1)
+    gw = ncols * pitch - (pitch - cell)
+    gx = round(40 + label_w + ((W - 12 - 80 - label_w) - gw) / 2, 1)
+    gy = 200
+    gh = 7 * pitch - (pitch - cell)
 
     for r, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        out.append(t(gx - 20, gy + r * pitch + 5, name, 17, MUTED, "si", 500, "end"))
-
+        out.append(t(gx - 12, gy + r * pitch + cell - 3, name, 16, STEEL, anchor="end"))
     last_m, last_x = None, -99
     for col in range(ncols):
         idx = max(0, col * 7 - off)
@@ -473,95 +381,76 @@ def heatmap(data):
             break
         d = cal[idx][0]
         if d.month != last_m:
-            x = gx + col * pitch - 6
+            x = gx + col * pitch
             if not (col == 0 and d.day > 7) and x - last_x > 40:
-                out.append(t(x, gy - 22, d.strftime("%b"), 14, STEEL, "d", 700, extra='letter-spacing=".5"'))
+                out.append(t(x, gy - 12, d.strftime("%b"), 16, STEEL))
                 last_x = x
             last_m = d.month
 
     cells = []
     for i, (d, c) in enumerate(cal):
         col, row = divmod(off + i, 7)
-        x, y = gx + col * pitch, gy + row * pitch
         lv = level(c)
-        wave = min(69, col + 2 * row)
-        if lv == 4:   # peak days: a lozenge, like a set jewel
-            s = radius[4] + 1.4
-            cells.append(f'<path class="c w{wave}" d="M{x:.1f} {y-s:.1f}l{s:.1f} {s:.1f}l{-s:.1f} {s:.1f}l{-s:.1f} {-s:.1f}z" fill="{scale[4]}"/>')
-        else:
-            cells.append(f'<circle class="c w{wave}" cx="{x:.1f}" cy="{y:.1f}" r="{radius[lv]}" fill="{scale[lv]}"/>')
-    out.append('<g>' + "".join(cells) + '</g>')
-    nwave, span = 70, 2.2
-    wave_css = "".join(f".w{i}{{animation-delay:{0.25 + i*span/nwave:.2f}s}}" for i in range(nwave))
+        cells.append(f'<rect x="{gx + col*pitch:.1f}" y="{gy + row*pitch:.1f}" width="{cell}" height="{cell}" fill="{scale[lv]}"/>')
+    # once-only sweep, column by column
+    steps = ";".join(f"{min(gw + 4, k * pitch):.1f}" for k in range(ncols + 1))
+    sweep = 1.8
+    out.append(f'<clipPath id="sweep"><rect x="{gx-2}" y="{gy-2}" width="0" height="{gh+4}">'
+               f'<animate attributeName="width" values="{steps}" dur="{sweep}s" begin="0.4s" fill="freeze" calcMode="discrete"/>'
+               f'</rect></clipPath>')
+    out.append(f'<g clip-path="url(#sweep)">{"".join(cells)}</g>')
+    # scan head riding the sweep, then gone
+    out.append(f'<rect x="{gx-2}" y="{gy-6}" width="3" height="{gh+12}" fill="{PHOS}" filter="url(#glow)" opacity="0">'
+               f'<set attributeName="opacity" to="1" begin="0.4s"/>'
+               f'<animate attributeName="x" values="{";".join(f"{gx - 2 + k * pitch:.1f}" for k in range(ncols + 1))}" '
+               f'dur="{sweep}s" begin="0.4s" fill="freeze" calcMode="discrete"/>'
+               f'<set attributeName="opacity" to="0" begin="{0.4 + sweep:.2f}s"/></rect>')
 
-    # legend under the grid, right-aligned
-    ly = gy + gh + 28
-    lx = gx + gw + 8
-    lg = [t(lx, ly + 5, "more", 16, MUTED, "si", 500, "end")]
-    lx -= text_width("more", 16, "si") + 16
+    # legend + date range
+    ly = gy + gh + 34
+    lx = gx + gw
+    lg = [t(lx, ly, "more", 16, STEEL, anchor="end")]
+    lx -= mono_width("more", 16) + 10 + cell
     for i in range(4, -1, -1):
-        if i == 4:
-            lg.append(_lozenge(lx, ly, radius[4] + 1.4, scale[4]))
-        else:
-            lg.append(f'<circle cx="{lx}" cy="{ly}" r="{radius[i]}" fill="{scale[i]}"/>')
-        lx -= 20
-    lg.append(t(lx + 4, ly + 5, "less", 16, MUTED, "si", 500, "end"))
+        lg.append(f'<rect x="{lx:.1f}" y="{ly - cell + 2:.1f}" width="{cell}" height="{cell}" fill="{scale[i]}"/>')
+        lx -= cell + 4
+    lg.append(t(lx + cell - 6, ly, "less", 16, STEEL, anchor="end"))
     out.append("".join(lg))
-    out.append(t(gx - 8, ly + 5, f"{_fmt(cal[0][0], True)} — {_fmt(cal[-1][0], True)}", 16, MUTED, "si", 500))
+    out.append(t(gx, ly, f"{_fmt(cal[0][0], True)} — {_fmt(cal[-1][0], True)}", 16, MUTED))
 
-    # looping light beam over the grid
-    bw = 120
-    out.append(f'<clipPath id="gridclip"><rect x="{gx-12}" y="{gy-12}" width="{gw+24}" height="{gh+24}"/></clipPath>')
-    out.append(f'<g clip-path="url(#gridclip)"><rect x="{gx-12-bw}" y="{gy-12}" width="{bw}" height="{gh+24}" '
-               f'fill="url(#beam)" opacity="0">'
-               f'<animate attributeName="opacity" from="0" to="1" begin="2.8s" dur="0.6s" fill="freeze"/>'
-               f'<animateTransform attributeName="transform" type="translate" values="0 0;{gw+24+bw} 0" '
-               f'dur="6s" begin="2.8s" repeatCount="indefinite"/></rect></g>')
-
-    # metric medallions
+    # four iron plates
     best, cur = _streaks(cal)
     busiest = max(cal, key=lambda x: (x[1], x[0]))
-    plural = lambda n, w: f"{w}{'' if n == 1 else 's'}"
+    pl = lambda n, w: f"{w}{'' if n == 1 else 's'}"
     metrics = [
-        ("TOTAL", _num(total), plural(total or 0, "contribution"), "in the past year", CYAN, "star"),
-        ("LONGEST STREAK", str(best[0]), plural(best[0], "day") + " in a row",
-         f"{_fmt(best[1])} – {_fmt(best[2])}" if best[0] else "the first is yet to come", EMERALD, "chain"),
-        ("CURRENT STREAK", str(cur[0]), plural(cur[0], "day") + " running",
-         (f"{_fmt(cur[1])} – {_fmt(cur[2])}" if cur[0] > 1 else f"since {_fmt(cur[1])}") if cur[0]
-         else "a new one starts today", VIOLET, "flame"),
-        ("BUSIEST DAY", str(busiest[1]), plural(busiest[1], "contribution"),
-         _fmt(busiest[0], True) if busiest[1] else "still waiting", GOLD, "crown"),
+        ("total", _num(total), "", "past year"),
+        ("longest_streak", str(best[0]), pl(best[0], "day"),
+         f"{_fmt(best[1])} – {_fmt(best[2])}" if best[0] else "none yet"),
+        ("current_streak", str(cur[0]), pl(cur[0], "day"),
+         (f"{_fmt(cur[1])} – {_fmt(cur[2])}" if cur[0] > 1 else f"since {_fmt(cur[1])}") if cur[0] else "starts today"),
+        ("busiest_day", str(busiest[1]), "", _fmt(busiest[0], True) if busiest[1] else "none yet"),
     ]
-    my = ly + 70
-    slot = (W - 80) / 4
-    mr = 42
-    for i, (label, val, line1, line2, col, glyph) in enumerate(metrics):
-        x0 = 40 + i * slot
-        mcx = x0 + 22 + mr
-        g = [medallion(mcx, my, mr, col, spin=40 + i * 7)]
-        size = min(26, 50 / max(text_width(val, 1, "d"), 0.01))
-        g.append(t(mcx, my + size * 0.36, val, round(size, 1), col, "s", 600, "middle"))
-        tx = mcx + mr + 16
-        room = x0 + slot - tx - 6
-        g.append(f'<g>{_glyph(glyph, tx + 11, my - 20, col)}</g>')
-        g.append(t(tx + 30, my - 14, label, 14, TEXT, "d", 700, extra='letter-spacing=".5"')
-                 if text_width(label, 14, "d") + 30 <= room else
-                 t(tx + 30, my - 14, label, 12.5, TEXT, "d", 700))
-        g.append(t(tx, my + 13, line1, 19, STEEL, "si", 500))
-        if text_width(line2, 18, "si") > room:
-            line2 = ""
-        g.append(t(tx, my + 36, line2, 18, MUTED, "si", 500))
-        out.append(f'<g opacity="0">{_fade(2.4 + i*0.15, 0.5)}{"".join(g)}</g>')
+    py0 = ly + 30
+    ph = 116
+    gap = 26
+    pw = (W - 12 - 80 - 9 - 3 * gap) / 4
+    for i, (label, val, unit, sub) in enumerate(metrics):
+        col = PHOS if i % 2 == 0 else AMBER
+        x = 40 + i * (pw + gap)
+        g = [plate(x, py0, pw, ph, col)]
+        g.append(t(x + 22, py0 + 32, label, 17, STEEL, weight=700))
+        vs = 58
+        while text_width(val, vs, "v") + (mono_width(" " + unit, 18) if unit else 0) > pw - 44 and vs > 30:
+            vs -= 2
+        g.append(t(x + 22, py0 + 82, val, vs, col, "v", extra='filter="url(#glow)"'))
+        if unit:
+            g.append(t(x + 22 + text_width(val, vs, "v") + 8, py0 + 82, unit, 18, TEXT))
+        g.append(t(x + 22, py0 + 104, _fit(sub, 16, pw - 44), 16, MUTED))
+        out.append(f'<g opacity="0"><set attributeName="opacity" to="1" begin="{0.5 + sweep + i*0.15:.2f}s"/>{"".join(g)}</g>')
 
-    css = (".c{transform-box:fill-box;transform-origin:center;opacity:0;"
-           "animation:pop .55s cubic-bezier(.2,.9,.3,1.3) both}"
-           "@keyframes pop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}" + wave_css)
-    body = defs(
-        '<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">'
-        '<stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="{CYAN}" stop-opacity=".2"/>'
-        '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>') + "".join(out)
-    return svg(W, H, body, f"Contribution activity — {_num(total)} contributions in the last year", css)
+    assert py0 + ph + 9 < H - 12, py0 + ph
+    body = defs() + "".join(out) + scanlines(W, H)
+    return svg(W, H, body, f"Contribution activity — {_num(total)} contributions in the last year")
 
 
 def render(data):

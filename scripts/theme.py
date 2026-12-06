@@ -1,11 +1,18 @@
-"""Shared look for every graphic on the profile.
+"""Shared look for every graphic on the profile: IRON x TERMINAL.
 
-Spectral palette on blue-black: each section owns one accent, the header
-blends them. Fonts are embedded (subset WOFF as data: URIs) because GitHub
-serves README images through its camo proxy as <img>, which loads nothing
-external. SMIL + CSS keyframe animations work there; JS and :hover do not.
+Iron-brutalist structure (steel plates, 3px borders, hard offset shadows,
+rivets, one heavy headline face) carrying retro-terminal content (phosphor
+glow, scanlines, monospace, typed lines, blinking cursors).
+
+Palette: phosphor green leads, amber is the second voice, cyan a rare third.
+Motion is deliberate and small: cursor blink, typed reveals, one ticker,
+the emblem turning. No shimmer, no rainbow.
+
+GitHub serves README images through camo as <img>: no JS, no external URLs,
+no :hover. SMIL and CSS keyframes work. Fonts are embedded subsets that
+contain only printable ASCII + "·—–•": draw arrows/checks/diamonds as paths.
 """
-import base64, json, random
+import base64, json, re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -13,74 +20,98 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 
 # ── palette ────────────────────────────────────────────────────────────────
-BG = "#040a07"        # page / card background
-PANEL = "#0a1510"     # inner panels
-PANEL2 = "#0f1f17"    # raised panels
-LINE = "#1d3a2b"      # hairlines
-TEXT = "#e8f5ee"
-STEEL = "#a9c2b5"
-MUTED = "#6e8f7f"
+BG = "#0a0f0c"        # card ground
+PLATE = "#111915"     # iron plate
+BAR = "#050806"       # title bars, wells, the CRT glass
+STEEL = "#71837a"     # borders, rivets, labels
+TEXT = "#dfe8e1"      # body text (bone with a green cast)
+MUTED = "#5f7268"     # quiet text
+DIM = "#2f6b4e"       # dim phosphor: prompts, comments
 
-EMERALD = "#2be89a"   # sorcery  · primary
-CYAN = "#3cc8f5"      # tech
-VIOLET = "#a27bff"    # arcane
-GOLD = "#f5c451"      # achievements
-ROSE = "#ff5e87"      # security / alerts
-ACCENTS = [EMERALD, CYAN, VIOLET, GOLD, ROSE]
+PHOS = "#39ff9c"      # phosphor green · primary
+AMBER = "#ffb347"     # amber CRT · secondary
+CYAN = "#58d6ff"      # cyan · rare third
+RED = "#ff5e7a"       # errors only
 
-# section → accent
-SECTION = {"about": CYAN, "oss": EMERALD, "chronicle": VIOLET, "builds": GOLD,
-           "arsenal": ROSE, "stats": CYAN, "council": VIOLET}
+# legacy names (older modules) → new palette
+PANEL, PANEL2, LINE = PLATE, BAR, STEEL
+EMERALD, GOLD, VIOLET, ROSE = PHOS, AMBER, CYAN, RED
+ACCENTS = [PHOS, AMBER, CYAN]
+SECTION = {"about": PHOS, "oss": PHOS, "chronicle": AMBER, "builds": PHOS, "arsenal": AMBER, "stats": CYAN}
 
 
 def load_data():
     return json.loads((ASSETS / "data.json").read_text())
 
 
-FONTS = {  # class -> (family, file, weight, style, css font-family stack)
-    "b": ("PlayfairI", "playfair-700i.woff", 700, "italic", "'PlayfairI',serif"),   # Didone italic: the name, big moments
-    "d": ("Playfair", "playfair-700.woff", 700, "normal", "'Playfair',serif"),       # Didone caps: section titles, labels
-    "s": ("Cormorant", "cormorant-600.woff", 600, "normal", "'Cormorant',serif"),     # elegant serif: prose
-    "si": ("CormorantI", "cormorant-500i.woff", 500, "italic", "'CormorantI',serif"), # italic serif: subtitles, asides
+# ── fonts ──────────────────────────────────────────────────────────────────
+# h = Archivo Black (headlines), v = VT323 (phosphor display: numbers, ticker,
+# big terminal text), m = JetBrains Mono 400/700 (everything else).
+FONTS = {
+    "h": ("ArchivoBlack", "archivoblack-400.woff", 400, "'ArchivoBlack',Impact,sans-serif"),
+    "v": ("VT323", "vt323-400.woff", 400, "'VT323',ui-monospace,monospace"),
 }
-MONO = [("JBM", "jbm-400.woff", 400), ("JBM", "jbm-700.woff", 700)]                # class "m": terminal text
+ALIAS = {"d": "h", "b": "h", "s": "m", "si": "m"}   # old class names still render
 
 
 def font_css(body=""):
-    """Embed only the fonts the SVG body actually uses."""
-    import re
-    used = set(re.findall(r'class="([a-z]+)"', body)) or set(FONTS) | {"m"}
-    def face(fam, file, weight, style="normal"):
+    used = set(re.findall(r'class="([a-z]+)"', body)) or {"h", "v", "m"}
+    used = {ALIAS.get(c, c) for c in used}
+
+    def face(fam, file, weight):
         b = base64.b64encode((ASSETS / "fonts" / file).read_bytes()).decode()
-        return (f"@font-face{{font-family:'{fam}';font-weight:{weight};font-style:{style};"
+        return (f"@font-face{{font-family:'{fam}';font-weight:{weight};"
                 f"src:url(data:font/woff;base64,{b}) format('woff');}}")
     css = []
-    for cls, (fam, file, w, st, stack) in FONTS.items():
+    for cls, (fam, file, w, stack) in FONTS.items():
         if cls in used:
-            css.append(face(fam, file, w, st) + f".{cls}{{font-family:{stack};font-weight:{w};font-style:{st}}}")
-    if "m" in used:
-        css += [face(f, fl, w) for f, fl, w in MONO] + [".m{font-family:'JBM',ui-monospace,monospace}"]
+            css.append(face(fam, file, w))
+    css.append(face("JBM", "jbm-400.woff", 400) + face("JBM", "jbm-700.woff", 700))
+    if "mi" in used:  # italic mono: quotes
+        b = base64.b64encode((ASSETS / "fonts" / "jbm-400i.woff").read_bytes()).decode()
+        css.append(f"@font-face{{font-family:'JBMI';font-style:italic;src:url(data:font/woff;base64,{b}) format('woff');}}"
+                   ".mi{font-family:'JBMI',ui-monospace,monospace;font-style:italic}")
+    rules = {"h": FONTS["h"][3], "v": FONTS["v"][3], "m": "'JBM',ui-monospace,monospace"}
+    for cls, stack in rules.items():
+        css.append(f".{cls}{{font-family:{stack}}}")
+    for old, new in ALIAS.items():
+        css.append(f".{old}{{font-family:{rules[new]};font-style:normal}}")
     return "".join(css)
 
 
+def svg(w, h, body, title, css=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title, {chr(34): "&quot;"})}">'
+            f"<title>{escape(title)}</title><style>{font_css(body)}{css}</style>{body}</svg>")
+
+
+def t(x, y, s, size, fill=TEXT, cls="m", weight=400, anchor="start", extra=""):
+    """Text. cls: 'h' headline (Archivo Black), 'v' phosphor (VT323), 'm' mono, 'mi' italic mono (quotes)."""
+    return (f'<text x="{x}" y="{y}" class="{cls}" font-size="{size}" fill="{fill}" '
+            f'font-weight="{weight}" text-anchor="{anchor}" {extra}>{escape(s)}</text>')
+
+
+# ── measuring ──────────────────────────────────────────────────────────────
 _ADV = {}
 
 
-def text_width(s, size, cls="s"):
-    """Rendered width of a string in one of the embedded fonts (uses fontTools)."""
+def text_width(s, size, cls="m"):
+    cls = ALIAS.get(cls, cls)
     if cls == "m":
         return len(s) * size * 0.6
     if cls not in _ADV:
         from fontTools.ttLib import TTFont
         f = TTFont(str(ASSETS / "fonts" / FONTS[cls][1]))
         cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
-        _ADV[cls] = ({ch: hmtx[g][0] / upm for ch, g in ((chr(c), g) for c, g in cmap.items())}, 0.5)
-    adv, dflt = _ADV[cls]
-    return sum(adv.get(ch, dflt) for ch in s) * size
+        _ADV[cls] = {chr(c): hmtx[g][0] / upm for c, g in cmap.items()}
+    return sum(_ADV[cls].get(ch, 0.5) for ch in s) * size
 
 
-def wrap(s, size, maxw, cls="s"):
-    """Greedy word-wrap by real glyph widths."""
+def mono_width(s, size):
+    return len(s) * size * 0.6
+
+
+def wrap(s, size, maxw, cls="m"):
     lines, cur = [], ""
     for word in s.split():
         trial = (cur + " " + word).strip()
@@ -93,127 +124,104 @@ def wrap(s, size, maxw, cls="s"):
     return lines
 
 
-def svg(w, h, body, title, css=""):
-    """Wrap a body into a standalone SVG with fonts embedded."""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-            f'width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title, {chr(34): "&quot;"})}">'
-            f"<title>{escape(title)}</title><style>{font_css(body)}{css}</style>{body}</svg>")
-
-
-def t(x, y, s, size, fill=TEXT, cls="m", weight=400, anchor="start", extra=""):
-    """Text. cls: 'b' blackletter, 'd' decorative caps, 's' serif, 'si' italic serif, 'm' mono."""
-    return (f'<text x="{x}" y="{y}" class="{cls}" font-size="{size}" fill="{fill}" '
-            f'font-weight="{weight}" text-anchor="{anchor}" {extra}>{escape(s)}</text>')
-
-
+# ── building blocks ────────────────────────────────────────────────────────
 def defs(*extra):
-    """Common defs: panel gradient #pg, glow filter #glow, soft glow #glow2."""
+    """#glow (phosphor bloom), #glow2 (soft halo), #sl (scanline pattern), #pg (plate fill)."""
     return ("<defs>"
-            f'<linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{PANEL}"/>'
-            f'<stop offset="1" stop-color="{BG}"/></linearGradient>'
-            '<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/>'
+            '<filter id="glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.3" result="b"/>'
             '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-            '<filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>'
+            '<filter id="glow2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>'
+            '<pattern id="sl" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="1" fill="#000" opacity=".28"/></pattern>'
+            f'<linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{PLATE}"/><stop offset="1" stop-color="{PLATE}"/></linearGradient>'
             + "".join(extra) + "</defs>")
 
 
-def chamfer_path(x, y, w, h, c):
-    """Rectangle with cut (chamfered) corners — the house frame shape."""
-    return (f"M{x+c} {y}H{x+w-c}L{x+w} {y+c}V{y+h-c}L{x+w-c} {y+h}H{x+c}L{x} {y+h-c}V{y+c}Z")
+def rivets(x, y, w, h, top=True, r=3.2):
+    pts = [(x + 10, y + h - 10), (x + w - 10, y + h - 10)] + ([(x + 10, y + 10), (x + w - 10, y + 10)] if top else [])
+    return "".join(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{STEEL}"/>' for cx, cy in pts)
 
 
-def arch_path(x, y, w, h, rise=None, r=None):
-    """Gothic pointed-arch window: straight sides, two arcs meeting at a point on top.
-    Larger r = flatter arcs and a sharper point."""
-    rise = rise or w * 0.42
-    r = r or w * 0.9
-    return (f"M{x} {y+h}V{y+rise}A{r} {r} 0 0 1 {x+w/2} {y}A{r} {r} 0 0 1 {x+w} {y+rise}V{y+h}Z")
+def plate(x, y, w, h, shadow=PHOS, title=None, tag=None, tag_color=None, off=9):
+    """Iron plate: hard offset shadow, 3px steel border, rivets. With `title`,
+    a terminal title bar (three square buttons + path + optional tag on the right).
+    Content area starts at y+42 when titled."""
+    s = [f'<rect x="{x+off}" y="{y+off}" width="{w}" height="{h}" fill="{shadow}"/>',
+         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{PLATE}" stroke="{STEEL}" stroke-width="3"/>']
+    if title:
+        s.append(f'<rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="40" fill="{BAR}"/>'
+                 f'<line x1="{x}" y1="{y+42}" x2="{x+w}" y2="{y+42}" stroke="{STEEL}" stroke-width="3"/>')
+        for i in range(3):
+            s.append(f'<rect x="{x+16+i*22}" y="{y+14}" width="13" height="13" fill="none" stroke="{STEEL}" stroke-width="2"/>')
+        s.append(t(x + 90, y + 28, title, 17, STEEL, weight=700))
+        if tag:
+            s.append(t(x + w - 18, y + 28, tag, 17, tag_color or shadow, weight=700, anchor="end"))
+    s.append(rivets(x, y, w, h, top=not title))
+    return "".join(s)
 
 
-def curl(x, y, dx, dy, accent, scale=1.0, opacity=.9):
-    """A filigree scroll that leaves (x, y) heading in direction (dx, dy)."""
-    k = scale
-    return (f'<path d="M{x} {y} c{dx*14*k} {dy*0} {dx*22*k} {dy*6*k} {dx*22*k} {dy*14*k} '
-            f'c0 {dy*7*k} {-dx*6*k} {dy*10*k} {-dx*10*k} {dy*7*k} c{-dx*3*k} {-dy*2*k} {-dx*2*k} {-dy*7*k} {dx*3*k} {-dy*7*k}" '
-            f'fill="none" stroke="{accent}" stroke-width="1.4" stroke-linecap="round" opacity="{opacity}"/>')
+def frame(w, h, accent=PHOS, r=0, title=None, tag=None):
+    """Full-card plate (leaves room for the offset shadow on the right/bottom)."""
+    return plate(2, 2, w - 14, h - 14, accent, title, tag)
 
 
-def frame(w, h, accent=CYAN, r=16):
-    """House frame: chamfered double outline with filigree corners (not a plain box)."""
-    c = 26
-    out = [f'<path d="{chamfer_path(1, 1, w-2, h-2, c)}" fill="url(#pg)" stroke="{LINE}" stroke-width="1.5"/>',
-           f'<path d="{chamfer_path(9, 9, w-18, h-18, c-6)}" fill="none" stroke="{accent}" stroke-opacity=".22" stroke-width="1"/>']
-    for (x, y, dx, dy) in [(9, 9, 1, 1), (w - 9, 9, -1, 1), (9, h - 9, 1, -1), (w - 9, h - 9, -1, -1)]:
-        # accent on the cut corner + two scrolls
-        out.append(f'<path d="M{x} {y+dy*(c-6)} L{x+dx*(c-6)} {y}" stroke="{accent}" stroke-width="2.2"/>')
-        out.append(curl(x + dx * (c - 6), y, dx, dy, accent, .8))
-        out.append(curl(x, y + dy * (c - 6), dx, dy, accent, .8, .6))
-    out.append(diamond(w / 2, 9, 5, accent))
-    out.append(diamond(w / 2, h - 9, 5, accent))
-    return "".join(out)
+def scanlines(w, h):
+    return f'<rect width="{w}" height="{h}" fill="url(#sl)" pointer-events="none"/>'
 
 
-def flourish(cx, y, half, accent, gap=0):
-    """Ornamental divider centred on cx: tapered rules + scrolls + a centre lozenge."""
-    o = [f'<linearGradient id="fl{int(cx)}{int(y)}" x1="0" x2="1"><stop offset="0" stop-color="{accent}" stop-opacity="0"/>'
-         f'<stop offset="1" stop-color="{accent}"/></linearGradient>']
-    g = f"url(#fl{int(cx)}{int(y)})"
-    o.append(f'<path d="M{cx-half} {y} L{cx-gap-14} {y-1} L{cx-gap-14} {y+1} Z" fill="{g}"/>')
-    o.append(f'<path d="M{cx+half} {y} L{cx+gap+14} {y-1} L{cx+gap+14} {y+1} Z" fill="{g}" transform="rotate(180 {cx+(half+gap+14)/2} {y})" />'
-             if False else
-             f'<path d="M{cx+gap+14} {y-1} L{cx+half} {y} L{cx+gap+14} {y+1} Z" fill="{accent}" opacity=".8"/>')
-    o.append(curl(cx - gap - 14, y, -1, -1, accent, .6) + curl(cx - gap - 14, y, -1, 1, accent, .6))
-    o.append(curl(cx + gap + 14, y, 1, -1, accent, .6) + curl(cx + gap + 14, y, 1, 1, accent, .6))
-    if not gap:
-        o.append(f'<path d="M{cx} {y-8} l8 8 l-8 8 l-8 -8z" fill="{BG}" stroke="{accent}" stroke-width="1.5"/>'
-                 f'<circle cx="{cx}" cy="{y}" r="2.2" fill="{accent}"/>')
-    return "".join(o)
+def cursor(x, y, w, h, color=PHOS, dur=1.1):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}">'
+            f'<animate attributeName="opacity" values="1;0;1" dur="{dur}s" repeatCount="indefinite" calcMode="discrete"/></rect>')
 
 
-def medallion(cx, cy, r, accent, spin=40):
-    """Round medallion: tick ring that slowly turns, inner rings. Put content on top."""
-    import math
-    ticks = "".join(f"M{cx+(r-6)*math.cos(math.radians(a)):.1f} {cy+(r-6)*math.sin(math.radians(a)):.1f}"
-                    f"L{cx+r*math.cos(math.radians(a)):.1f} {cy+r*math.sin(math.radians(a)):.1f}" for a in range(0, 360, 10))
-    return (f'<circle cx="{cx}" cy="{cy}" r="{r+6}" fill="{accent}" opacity=".06"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="{r-10}" fill="{PANEL}" stroke="{accent}" stroke-opacity=".5"/>'
-            f'<g><path d="{ticks}" stroke="{accent}" stroke-width="1.3" opacity=".7"/>'
-            f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="{spin}s" repeatCount="indefinite"/></g>'
-            f'<circle cx="{cx}" cy="{cy}" r="{r-14}" fill="none" stroke="{accent}" stroke-opacity=".25" stroke-dasharray="2 4"/>')
+def typed(x, y, s, size, fill=PHOS, begin=0.0, cps=28, cls="m", weight=400, uid="ty", glow=True):
+    """Typewriter reveal: a clip rect grows in character steps, then holds.
+    Returns (svg, seconds_until_done). Use a unique uid per call."""
+    n = max(1, len(s))
+    cw = text_width(s, size, cls) / n
+    dur = n / cps
+    vals = ";".join(f"{cw*i:.1f}" for i in range(n + 1))
+    clip = (f'<clipPath id="{uid}"><rect x="{x}" y="{y-size}" width="0" height="{size*1.4}">'
+            f'<animate attributeName="width" values="{vals}" dur="{dur:.2f}s" begin="{begin:.2f}s" fill="freeze" calcMode="discrete"/></rect></clipPath>')
+    body = t(x, y, s, size, fill, cls, weight, extra=f'clip-path="url(#{uid})"' + (' filter="url(#glow)"' if glow else ""))
+    return clip + body, begin + dur
 
 
-def title_row(label, sub, accent, x=40, y=56, w=1200):
-    """Centred section title: decorative caps, italic serif subtitle, flourishes either side.
-    Occupies roughly y-34 .. y+30; start content at y+50 or below."""
-    cx = w / 2
-    tw = text_width(label, 32, "d") + 8 * len(label) * 0.5
-    return (t(cx, y, label, 32, TEXT, "d", 700, "middle", 'letter-spacing="4"')
-            + flourish(cx, y - 11, min(300, cx - 60), accent, gap=tw / 2 + 4)
-            + t(cx, y + 28, sub, 21, STEEL, "si", 500, "middle"))
+def prompt(x, y, cmd, size=20, color=DIM, cmd_color=TEXT):
+    """A shell prompt line: '$ ' in dim phosphor + the command."""
+    return t(x, y, "$ ", size, color, weight=700) + t(x + mono_width("$ ", size), y, cmd, size, cmd_color)
+
+
+def title_row(label, sub, accent=PHOS, x=40, y=112, w=1200):
+    """Section heading inside a plate: '$ cd ~/sub' prompt, then the label in Archivo Black.
+    Occupies about y-40 .. y+14; start content from y+40."""
+    return (t(x, y - 44, "$ cd ~/" + sub, 18, DIM, weight=700)
+            + t(x, y, label, 40, TEXT, "h"))
 
 
 def diamond(x, y, s, fill):
     return f'<path d="M{x} {y-s} l{s} {s} l{-s} {s} l{-s} {-s}z" fill="{fill}"/>'
 
 
-def sparks(w, h, n, seed, colors=ACCENTS, y0=None):
-    """Coloured sparks drifting upward (SMIL)."""
-    rnd = random.Random(seed)
-    out = []
-    for _ in range(n):
-        x = rnd.uniform(0, w); r = rnd.uniform(0.8, 2.4); c = rnd.choice(colors)
-        dur = rnd.uniform(5, 11); delay = -rnd.uniform(0, dur)
-        rise = rnd.uniform(h * 0.45, h * 0.95); drift = rnd.uniform(-40, 40)
-        ys = h + 5 if y0 is None else y0
-        out.append(
-            f'<circle cx="{x:.1f}" cy="{ys:.1f}" r="{r:.1f}" fill="{c}" opacity="0">'
-            f'<animateTransform attributeName="transform" type="translate" values="0 0;{drift:.0f} {-rise:.0f}" '
-            f'dur="{dur:.1f}s" begin="{delay:.1f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="0;.9;.6;0" dur="{dur:.1f}s" begin="{delay:.1f}s" repeatCount="indefinite"/>'
-            "</circle>")
-    return "".join(out)
+def chevron(x, y, s, color=PHOS, w=2.4):
+    """'>' drawn as a path (fonts have no arrows)."""
+    return f'<path d="M{x} {y-s} l{s} {s} l{-s} {s}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="square"/>'
 
 
-def mono_width(s, size):
-    """Width of a JetBrains Mono string (advance = 0.6em)."""
-    return len(s) * size * 0.6
+def check(x, y, s, color=PHOS, w=2.6):
+    return f'<path d="M{x} {y} l{s*0.38} {s*0.38} l{s*0.62} {-s*0.75}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="square"/>'
+
+
+def emblem(cx, cy, size, fill=PHOS, uid="emb", spin=40, glow=True):
+    """The owner's emblem (assets/emblem.png luminance mask) in one flat colour, slowly turning."""
+    png = base64.b64encode((ASSETS / "emblem.png").read_bytes()).decode()
+    h = size / 2
+    rot = (f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" '
+           f'dur="{spin}s" repeatCount="indefinite"/>' if spin else "")
+    flt = ' filter="url(#glow)"' if glow else ""
+    return (f'<mask id="{uid}" maskUnits="userSpaceOnUse" x="{cx-h}" y="{cy-h}" width="{size}" height="{size}">'
+            f'<image href="data:image/png;base64,{png}" x="{cx-h}" y="{cy-h}" width="{size}" height="{size}"/></mask>'
+            f'<g{flt}><rect x="{cx-h}" y="{cy-h}" width="{size}" height="{size}" fill="{fill}" mask="url(#{uid})"/>{rot}</g>')
+
+
+def sparks(*a, **k):  # no sparks in this style
+    return ""

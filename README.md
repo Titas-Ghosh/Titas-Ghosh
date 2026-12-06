@@ -1,51 +1,51 @@
 <div align="center">
 
-<img src="assets/header.svg" width="100%" alt="Titas Ghosh — Research Intern at Samsung PRISM · open-source contributor · building GapProbe"/>
+<img src="assets/header.svg" width="100%" alt="Titas Ghosh — research intern @ Samsung PRISM, building gapprobe.com. Any stack, shipped, tested."/>
 
-<a href="#whoami"><img src="assets/nav/about.svg" height="56" alt="whoami"/></a>
-<a href="#open-source"><img src="assets/nav/oss.svg" height="56" alt="open source"/></a>
-<a href="#chronicle"><img src="assets/nav/chronicle.svg" height="56" alt="chronicle"/></a>
+<img src="assets/ticker.svg" width="100%" alt="any stack // shipped // tested // open source // gapprobe.com"/>
+
+<a href="#whoami"><img src="assets/nav/about.svg" height="46" alt="whoami"/></a>
+<a href="#open-source"><img src="assets/nav/oss.svg" height="46" alt="open source"/></a>
+<a href="#chronicle"><img src="assets/nav/chronicle.svg" height="46" alt="chronicle"/></a>
+<a href="#builds"><img src="assets/nav/builds.svg" height="46" alt="builds"/></a>
+<a href="#stack"><img src="assets/nav/arsenal.svg" height="46" alt="stack"/></a>
+
 <br/>
-<a href="#builds"><img src="assets/nav/builds.svg" height="56" alt="builds"/></a>
-<a href="#arsenal"><img src="assets/nav/arsenal.svg" height="56" alt="arsenal"/></a>
-<a href="#council"><img src="assets/nav/council.svg" height="56" alt="council"/></a>
-<br/><br/>
 
-<a href="https://www.linkedin.com/in/titas-ghosh7"><img src="assets/links/linkedin.svg" height="54" alt="LinkedIn"/></a>
-<a href="mailto:titas.ghosh7@gmail.com"><img src="assets/links/email.svg" height="54" alt="Email: titas.ghosh7@gmail.com"/></a>
-<a href="https://x.com/lockedinvoid"><img src="assets/links/x-lockedinvoid.svg" height="54" alt="X: @lockedinvoid"/></a>
-<a href="https://x.com/Titas94907343"><img src="assets/links/x-titas94907343.svg" height="54" alt="X: @Titas94907343"/></a>
+<a href="https://www.linkedin.com/in/titas-ghosh7"><img src="assets/links/linkedin.svg" height="46" alt="LinkedIn: in/titas-ghosh7"/></a>
+<a href="mailto:titas.ghosh7@gmail.com"><img src="assets/links/email.svg" height="46" alt="Email: titas.ghosh7@gmail.com"/></a>
+<br/>
+<a href="https://x.com/lockedinvoid"><img src="assets/links/x-lockedinvoid.svg" height="46" alt="X: @lockedinvoid"/></a>
+<a href="https://x.com/Titas94907343"><img src="assets/links/x-titas94907343.svg" height="46" alt="X: @Titas94907343"/></a>
 
 </div>
 
 <a id="whoami"></a>
-<img src="assets/bars/about.svg" width="100%" alt="whoami"/>
+<img src="assets/bars/about.svg" width="100%" alt="$ cat ./whoami.txt"/>
 
-<img src="assets/neofetch.svg" width="100%" alt="neofetch-style card: Research Intern @ Samsung PRISM, previously IIT Roorkee SAFETRIP Lab; Arch + Omarchy; simulation, security, systems; live GitHub stats"/>
+<img src="assets/neofetch.svg" width="100%" alt="neofetch-style card: Research Intern @ Samsung PRISM, previously IIT Roorkee SAFETRIP Lab; any stack, shipped and tested; live GitHub stats"/>
 
 <details>
-<summary><b>&nbsp;▸ cat ~/.plan</b></summary>
+<summary><code>$ cat ~/.plan</code></summary>
 <br/>
 
 ```yaml
-now:        Research Intern · Samsung PRISM (Samsung R&D Institute India)   # May 2026 →
-before:     Research Intern · SAFETRIP Lab, IIT Roorkee                      # Dec 2025 → Apr 2026
-building:   GapProbe · live SaaS beta at gapprobe.com (Next.js · Supabase · Vercel)
-upstream:   concore · concore-editor · CHAOSS · conda/rattler
-method:     simulate it → test it → secure it → ship it
-desktop:    Arch + Omarchy, tuned by hand (yes, I wrote my own bar visualizer)
-open to:    research collabs, open-source maintainers who want tests written
+now:       Research Intern · Samsung PRISM (Samsung R&D Institute India)   # May 2026 →
+before:    Research Intern · SAFETRIP Lab, IIT Roorkee                      # Dec 2025 → Apr 2026
+building:  GapProbe · live SaaS beta at gapprobe.com
+upstream:  concore · concore-editor · CHAOSS · conda/rattler
+approach:  any stack · learn it fast · ship it · prove it with tests
+desktop:   Arch + Omarchy, tuned by hand (yes, I wrote my own bar visualizer)
 ```
 
 </details>
 
-<img src="assets/quotes/scientia.svg" width="100%" alt="Knowledge itself is power. — Francis Bacon"/>
-
 <a id="open-source"></a>
-<img src="assets/oss.svg" width="100%" alt="Open-source pull requests: merged count, organisations and the latest PRs"/>
+
+<img src="assets/oss.svg" width="100%" alt="Open-source pull requests: merged count, upstream projects and the latest PRs"/>
 
 <details>
-<summary><b>&nbsp;▸ every pull request, auto-updated daily</b></summary>
+<summary><code>$ gh pr list --author @me --state all</code> &nbsp;(full list, auto-updated daily)</summary>
 <br/>
 
 <!--PRS:START-->
@@ -86,15 +86,12 @@ open to:    research collabs, open-source maintainers who want tests written
   <img src="https://raw.githubusercontent.com/Titas-Ghosh/Titas-Ghosh/output/snake-dark.svg" width="100%" alt="Contribution graph being eaten by a snake"/>
 </picture>
 
-<img src="assets/quotes/aspera.svg" width="100%" alt="Through hardship, to the stars."/>
-
 <a id="chronicle"></a>
+
 <img src="assets/chronicle.svg" width="100%" alt="Experience: Samsung PRISM research intern (May 2026–now); IIT Roorkee SAFETRIP Lab research intern (Dec 2025–Apr 2026); ETHSF 2025 bounty winner (Mar 2025)"/>
 
-<img src="assets/quotes/impossible.svg" width="100%" alt="Impossible is a word to be found only in the dictionary of fools. — attributed to Napoleon"/>
-
 <a id="builds"></a>
-<img src="assets/bars/builds.svg" width="100%" alt="builds"/>
+<img src="assets/bars/builds.svg" width="100%" alt="$ ls ./builds"/>
 
 <p align="center">
 <a href="https://gapprobe.com"><img width="49%" src="assets/cards/gapprobe.svg" alt="GapProbe — gapprobe.com"/></a>
@@ -110,7 +107,7 @@ open to:    research collabs, open-source maintainers who want tests written
 </p>
 
 <details>
-<summary><b>&nbsp;▸ GapProbe, under the hood</b></summary>
+<summary><code>$ cat gapprobe/README</code> &nbsp;(under the hood)</summary>
 <br/>
 
 **[gapprobe.com](https://gapprobe.com)** — live public beta.
@@ -125,7 +122,7 @@ open to:    research collabs, open-source maintainers who want tests written
 </details>
 
 <details>
-<summary><b>&nbsp;▸ more from the lab</b></summary>
+<summary><code>$ ls ./more</code></summary>
 <br/>
 
 [PathWeaver](https://github.com/Titas-Ghosh/PathWeaver) — sequence pathfinding engine (word ladders, DNA mutation paths) ·
@@ -135,28 +132,10 @@ open to:    research collabs, open-source maintainers who want tests written
 
 </details>
 
-<img src="assets/quotes/audentes.svg" width="100%" alt="Fortune favours the bold. — Virgil"/>
+<a id="stack"></a>
 
-<a id="arsenal"></a>
-<img src="assets/arsenal.svg" width="100%" alt="Skills: Python, TypeScript, Java, C/C++, Dart, SQL · React, Next.js, Flutter, FastAPI, Firebase · GCP, Vercel, Supabase, Docker, GitHub Actions · TensorFlow, scikit-learn"/>
+<img src="assets/arsenal.svg" width="100%" alt="Stack: Python, TypeScript, Java, C/C++, Dart, SQL · React, Next.js, Flutter, FastAPI, Firebase · GCP, Vercel, Supabase, Docker, GitHub Actions · TensorFlow, scikit-learn"/>
 
-<img src="assets/quotes/crown.svg" width="100%" alt="Uneasy lies the head that wears a crown. — Shakespeare"/>
-
-<a id="council"></a>
-<img src="assets/council.svg" width="100%" alt="Live poll: what should I build next?"/>
-
-<div align="center">
-
-<a href="https://github.com/Titas-Ghosh/Titas-Ghosh/issues/new?title=council%7Cvote%7Csentinel&body=Press+%22Create%22+and+a+bot+will+count+your+vote+and+close+this+issue."><img src="assets/vote/sentinel.svg" height="56" alt="Vote: network anomaly sentinel"/></a>
-<a href="https://github.com/Titas-Ghosh/Titas-Ghosh/issues/new?title=council%7Cvote%7Cnetsim&body=Press+%22Create%22+and+a+bot+will+count+your+vote+and+close+this+issue."><img src="assets/vote/netsim.svg" height="56" alt="Vote: in-browser network simulator"/></a>
-<br/>
-<a href="https://github.com/Titas-Ghosh/Titas-Ghosh/issues/new?title=council%7Cvote%7Cseclint&body=Press+%22Create%22+and+a+bot+will+count+your+vote+and+close+this+issue."><img src="assets/vote/seclint.svg" height="56" alt="Vote: open-source security linter"/></a>
-<a href="https://github.com/Titas-Ghosh/Titas-Ghosh/issues/new?title=council%7Cvote%7Csurprise&body=Press+%22Create%22+and+a+bot+will+count+your+vote+and+close+this+issue."><img src="assets/vote/surprise.svg" height="56" alt="Vote: surprise me"/></a>
-<br/>
-<sub>one vote per GitHub account · a GitHub Action counts it, redraws the card and closes your issue</sub>
-
-</div>
-
-<img src="assets/footer.svg" width="100%" alt="Plans are proven in CI, not in prophecy."/>
+<img src="assets/footer.svg" width="100%" alt="$ fortune — Knowledge itself is power. (Francis Bacon)"/>
 
 <div align="center"><sub>every graphic here is drawn by <a href="scripts/generate.py"><code>scripts/generate.py</code></a> and re-synced daily by GitHub Actions</sub></div>

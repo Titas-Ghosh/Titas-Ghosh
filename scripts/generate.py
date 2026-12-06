@@ -9,13 +9,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "components"))
 from theme import ASSETS, load_data
-import builds, chrome, interludes, records, terminal
+import builds, chrome, records, terminal
 
 
 def main():
     data = load_data()
     n = 0
-    for mod in (chrome, terminal, records, builds, interludes):
+    for mod in (chrome, terminal, records, builds):
         for path, text in mod.render(data).items():
             f = ASSETS / path
             f.parent.mkdir(parents=True, exist_ok=True)
