@@ -1,14 +1,14 @@
 {
  "login": "Titas-Ghosh",
- "synced": "2026-12-10 17:16 UTC",
+ "synced": "2026-12-11 18:39 UTC",
  "year": 2026,
  "created_at": "2025-01-29",
  "stats": {
-  "repos": 14,
+  "repos": 15,
   "stars": 1,
   "followers": 1,
-  "contributions_last_year": 330,
-  "commits_year": 55,
+  "contributions_last_year": 337,
+  "commits_year": 58,
   "prs_total": 23,
   "prs_merged": 20,
   "prs_open": 2,
@@ -18,27 +18,25 @@
    "CMake": 59566,
    "Dart": 192378,
    "Swift": 7649,
-   "C": 4275,
+   "C": 13708,
    "HTML": 149734,
    "Kotlin": 375,
    "Objective-C": 114,
-   "Python": 189390,
-   "Dockerfile": 370,
+   "Python": 191502,
+   "Dockerfile": 1126,
    "Java": 48005,
    "Julia": 1464,
    "TypeScript": 73832,
    "CSS": 43783,
    "JavaScript": 90800,
    "QML": 26709,
-   "Shell": 11283,
-   "Batchfile": 1867
+   "Shell": 13143,
+   "Batchfile": 1867,
+   "Rust": 37460,
+   "Makefile": 1028
   }
  },
  "calendar": [
-  [
-   "2025-12-10",
-   0
-  ],
   [
    "2025-12-11",
    0
@@ -1497,7 +1495,11 @@
   ],
   [
    "2026-12-10",
-   4
+   5
+  ],
+  [
+   "2026-12-11",
+   6
   ]
  ],
  "prs": [
