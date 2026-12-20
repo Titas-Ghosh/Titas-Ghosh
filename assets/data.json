@@ -1,17 +1,17 @@
 {
  "login": "Titas-Ghosh",
- "synced": "2026-12-19 08:31 UTC",
+ "synced": "2026-12-20 08:43 UTC",
  "year": 2026,
  "created_at": "2025-01-29",
  "stats": {
   "repos": 15,
   "stars": 1,
   "followers": 1,
-  "contributions_last_year": 353,
+  "contributions_last_year": 366,
   "commits_year": 63,
-  "prs_total": 23,
+  "prs_total": 26,
   "prs_merged": 20,
-  "prs_open": 2,
+  "prs_open": 5,
   "orgs": 4,
   "languages": {
    "C++": 75450,
@@ -37,14 +37,6 @@
   }
  },
  "calendar": [
-  [
-   "2025-12-19",
-   0
-  ],
-  [
-   "2025-12-20",
-   6
-  ],
   [
    "2025-12-21",
    0
@@ -1499,10 +1491,41 @@
   ],
   [
    "2026-12-19",
-   17
+   27
+  ],
+  [
+   "2026-12-20",
+   3
   ]
  ],
  "prs": [
+  {
+   "repo": "tscircuit/core",
+   "number": 6313,
+   "title": "fix: keep opamp pin numbers the same with or without the power symbol",
+   "state": "open",
+   "merged_at": null,
+   "created_at": "2026-12-19",
+   "url": "https://github.com/tscircuit/core/pull/6313"
+  },
+  {
+   "repo": "tscircuit/core",
+   "number": 6312,
+   "title": "repro: opamp supply wired with traces changes pin numbers and is missing from the schematic",
+   "state": "open",
+   "merged_at": null,
+   "created_at": "2026-12-19",
+   "url": "https://github.com/tscircuit/core/pull/6312"
+  },
+  {
+   "repo": "tscircuit/core",
+   "number": 6311,
+   "title": "repro: photodiode ignores pos_right and pos_bottom schematic orientations",
+   "state": "open",
+   "merged_at": null,
+   "created_at": "2026-12-19",
+   "url": "https://github.com/tscircuit/core/pull/6311"
+  },
   {
    "repo": "chaoss/hugo",
    "number": 34,
