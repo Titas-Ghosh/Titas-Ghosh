@@ -1,18 +1,18 @@
 {
  "login": "Titas-Ghosh",
- "synced": "2026-12-20 08:43 UTC",
+ "synced": "2026-12-21 09:37 UTC",
  "year": 2026,
  "created_at": "2025-01-29",
  "stats": {
   "repos": 15,
   "stars": 1,
   "followers": 1,
-  "contributions_last_year": 366,
-  "commits_year": 63,
+  "contributions_last_year": 364,
+  "commits_year": 64,
   "prs_total": 26,
-  "prs_merged": 20,
-  "prs_open": 5,
-  "orgs": 4,
+  "prs_merged": 21,
+  "prs_open": 4,
+  "orgs": 5,
   "languages": {
    "C++": 75450,
    "CMake": 59566,
@@ -1496,6 +1496,10 @@
   [
    "2026-12-20",
    3
+  ],
+  [
+   "2026-12-21",
+   4
   ]
  ],
  "prs": [
@@ -1512,8 +1516,8 @@
    "repo": "tscircuit/core",
    "number": 6312,
    "title": "repro: opamp supply wired with traces changes pin numbers and is missing from the schematic",
-   "state": "open",
-   "merged_at": null,
+   "state": "closed",
+   "merged_at": "2026-12-20",
    "created_at": "2026-12-19",
    "url": "https://github.com/tscircuit/core/pull/6312"
   },
