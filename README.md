@@ -54,7 +54,7 @@ desktop:   Arch + Omarchy, tuned by hand (yes, I wrote my own bar visualizer)
 |:-:|---|---|---|
 | 🟡 open | `tscircuit/core` | [#6313](https://github.com/tscircuit/core/pull/6313) fix: keep opamp pin numbers the same with or without the power symbol | 2026-12-19 |
 | 🟢 merged | `tscircuit/core` | [#6312](https://github.com/tscircuit/core/pull/6312) repro: opamp supply wired with traces changes pin numbers and is missing from the schematic | 2026-12-20 |
-| 🟡 open | `tscircuit/core` | [#6311](https://github.com/tscircuit/core/pull/6311) repro: photodiode ignores pos_right and pos_bottom schematic orientations | 2026-12-19 |
+| ⚪ closed | `tscircuit/core` | [#6311](https://github.com/tscircuit/core/pull/6311) repro: photodiode ignores pos_right and pos_bottom schematic orientations | 2026-12-19 |
 | 🟢 merged | `chaoss/hugo` | [#34](https://github.com/chaoss/hugo/pull/34) Import practitioner guides from wg-data-science submodule | 2026-05-30 |
 | 🟡 open | `chaoss/hugo` | [#17](https://github.com/chaoss/hugo/pull/17) PoC: Mount CHAOSScon 2026 Europe content from chaoss/website | 2026-05-07 |
 | 🟢 merged | `chaoss/hugo` | [#13](https://github.com/chaoss/hugo/pull/13) Use imported layout for /software page and source content from chaoss/website | 2026-04-30 |
